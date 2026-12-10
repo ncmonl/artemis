@@ -63,9 +63,7 @@ class UnifiedMobileController(UnifiedMobileControllerBase):
             "stderr": asyncio.subprocess.PIPE,
         }
         if os.name == "nt":
-            kwargs["creationflags"] = (
-                subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
-            )
+            kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
         return await asyncio.create_subprocess_exec(*command, **kwargs)
 
     @staticmethod
