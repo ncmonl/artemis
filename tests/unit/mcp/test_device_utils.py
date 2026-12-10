@@ -9,10 +9,10 @@ from mcp_server.utils import device_utils
 def test_ensure_emulator_uses_windows_creation_flags(monkeypatch) -> None:
     popen = MagicMock()
     monkeypatch.setattr(device_utils.sys, "platform", "win32")
-    # CREATE_NEW_PROCESS_GROUP / DETACHED_PROCESS only exist in the Windows build of
+    # CREATE_NEW_PROCESS_GROUP / CREATE_NO_WINDOW only exist in the Windows build of
     # ``subprocess``; supply them (keeping the real values on Windows) so faking
     # win32 works on any host instead of raising AttributeError inside the code.
-    for name, value in (("CREATE_NEW_PROCESS_GROUP", 0x200), ("DETACHED_PROCESS", 0x8)):
+    for name, value in (("CREATE_NEW_PROCESS_GROUP", 0x200), ("CREATE_NO_WINDOW", 0x08000000)):
         monkeypatch.setattr(
             device_utils.subprocess,
             name,
@@ -35,7 +35,7 @@ def test_ensure_emulator_uses_windows_creation_flags(monkeypatch) -> None:
 
     kwargs = popen.call_args.kwargs
     assert kwargs["creationflags"] == (
-        device_utils.subprocess.CREATE_NEW_PROCESS_GROUP | device_utils.subprocess.DETACHED_PROCESS
+        device_utils.subprocess.CREATE_NEW_PROCESS_GROUP | device_utils.subprocess.CREATE_NO_WINDOW
     )
     assert "start_new_session" not in kwargs
 
